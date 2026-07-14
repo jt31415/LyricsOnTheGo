@@ -36,7 +36,7 @@ public sealed class LrclibLocalProvider : ILyricsProvider
     }
 
     /// <summary>Opens the dump read-only and resolves the best result: exact match first, FTS5 second.
-    /// Browser sources skip the artist entirely — see <see cref="BrowserQuery"/>.</summary>
+    /// Browser sources use a title-only path by default — see <see cref="BrowserQuery"/>.</summary>
     private static LyricsResult Query(string db, LyricsQuery query)
     {
         double target = query.DurationMs / 1000.0;
@@ -60,7 +60,7 @@ public sealed class LrclibLocalProvider : ILyricsProvider
         }
 
         if (query.FromBrowser)
-            return BrowserQuery(conn, query.Title, target);
+            return BrowserQuery(conn, query.Title, query.Artist, query.BrowserArtistSearch, target);
 
         LyricsResult? instrumental = null;
         LyricsResult? bestPlain = null;
@@ -109,16 +109,25 @@ LIMIT 1";
     }
 
     /// <summary>
-    /// Browser mode: the reported artist is untrusted (often the uploader/channel), so both
-    /// passes are artist-free FTS over the whole tracks_fts table — bare quoted terms, so the
-    /// title's words can match split across the name and artist columns, like the website's
-    /// search box. Both passes (raw video title + cleaned version) are merged into ONE candidate
-    /// pool ranked by (track name contained in the video title, duration proximity, pass) — the
-    /// raw pass can rank a wrong song high on decoration/artist tokens while the cleaned pass
-    /// holds a near-exact match, so neither pass may win on order alone.
+    /// Browser mode: the reported artist is untrusted (often the uploader/channel), so the
+    /// baseline is artist-free FTS. Two title-only passes (raw video title + cleaned version)
+    /// are merged into ONE candidate pool ranked by (track name contained in video title, duration
+    /// proximity, pass). When <paramref name="artistSearch"/> is true and the browser provides a
+    /// non-empty artist (e.g. YouTube Music), an exact name+artist+duration match is attempted
+    /// first and returned immediately if it carries synced lyrics; a plain-only result is held as
+    /// a last-resort fallback in case the title-only passes also find nothing synced.
     /// </summary>
-    private static LyricsResult BrowserQuery(SqliteConnection conn, string title, double target)
+    private static LyricsResult BrowserQuery(SqliteConnection conn, string title, string artist, bool artistSearch, double target)
     {
+        // Attempt an exact name+artist match when the browser is known to report accurate metadata.
+        LyricsResult? artistExact = null;
+        if (artistSearch && !string.IsNullOrWhiteSpace(artist))
+        {
+            artistExact = ExactGet(conn, TextNorm.Normalize(title), TextNorm.Normalize(artist), target);
+            if (artistExact is not null && !string.IsNullOrWhiteSpace(artistExact.Synced))
+                return artistExact;
+        }
+
         string raw = TextNorm.Normalize(title);
         string cleaned = TextNorm.Normalize(TitleCleaner.Clean(title));
 
@@ -163,7 +172,7 @@ LIMIT 1";
             }
         }
 
-        return bestSynced ?? bestPlain ?? LyricsResult.NotFound;
+        return bestSynced ?? bestPlain ?? artistExact ?? LyricsResult.NotFound;
     }
 
     private static readonly (bool Match, double Diff, int Pass) WorstScore = (false, double.MaxValue, int.MaxValue);

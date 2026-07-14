@@ -46,7 +46,10 @@ public static class I18n
         ["clickthrough"]    = ("Click-through (ignore clicks)", "Click-through (ignorar clics)"),
         ["clickthroughHint"]= ("This lets the overlay pass clicks through. To disable it, use the tray icon menu.",
                                "Con esto el overlay deja pasar los clics. Para desactivarlo, usa el menú del icono en la bandeja del sistema."),
-        ["plainFallback"]   = ("Show plain text if no sync", "Mostrar texto plano si no hay sync"),
+        ["plainFallback"]        = ("Show plain text if no sync", "Mostrar texto plano si no hay sync"),
+        ["browserArtistSearch"]  = ("Use artist when playing from browser", "Usar artista al reproducir desde navegador"),
+        ["browserArtistSearchHint"] = ("When enabled, also searches by artist name for browser sources (e.g. YouTube Music). Disable if the browser reports an inaccurate artist such as a YouTube channel name.",
+                                       "Cuando está activado, también busca por artista en fuentes de navegador (p. ej. YouTube Music). Desactívalo si el navegador reporta un artista incorrecto, como el nombre de un canal de YouTube."),
         ["grpCache"]        = ("Lyrics cache", "Caché de letras"),
         ["cacheHint"]       = ("Lyrics are saved to disk so they aren't downloaded again. Clear the cache to force a fresh download.",
                                "Las letras se guardan en disco para no volver a descargarlas. Limpia el caché si quieres forzar una nueva descarga."),
@@ -100,7 +103,7 @@ public static class I18n
         ["diagWaiting"]       = ("Waiting for the next song change…", "Esperando el siguiente cambio de canción…"),
         ["diagSource"]        = ("Now playing from", "Reproduciendo desde"),
         ["diagSourceNone"]    = ("no active session", "sin sesión activa"),
-        ["diagSourceBrowser"] = ("browser (title-only search)", "navegador (búsqueda solo por título)"),
+        ["diagSourceBrowser"] = ("browser", "navegador"),
         ["diagTrackDuration"] = ("track duration", "duración de la canción"),
     };
 

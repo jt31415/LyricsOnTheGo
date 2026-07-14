@@ -32,6 +32,7 @@ public sealed class LyricsController
     private CancellationTokenSource? _cts;
 
     public bool PlainFallback { get; set; } = true;
+    public bool BrowserArtistSearch { get; set; } = true;
 
     public event Action<LyricsState>? Changed;
 
@@ -82,7 +83,7 @@ public sealed class LyricsController
             }
         }
 
-        var query = new LyricsQuery(np.Title, np.Artist, np.Album, np.DurationMs, np.IsBrowser);
+        var query = new LyricsQuery(np.Title, np.Artist, np.Album, np.DurationMs, np.IsBrowser, BrowserArtistSearch);
 
         for (int attempt = 0; attempt < MaxAttempts && !ct.IsCancellationRequested; attempt++)
         {

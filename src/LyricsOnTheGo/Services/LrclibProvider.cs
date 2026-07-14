@@ -53,28 +53,35 @@ public sealed class LrclibProvider : ILyricsProvider
 
     public Task<LyricsResult> FetchAsync(LyricsQuery query, CancellationToken ct) =>
         query.FromBrowser
-            ? FetchBrowserAsync(query.Title, query.DurationMs, ct)
+            ? FetchBrowserAsync(query.Title, query.Artist, query.BrowserArtistSearch, query.DurationMs, ct)
             : FetchStandardAsync(query.Title, query.Artist, query.Album, query.DurationMs, ct);
 
     /// <summary>
     /// Browser sources (YouTube in Chrome/Edge/…) often report the uploader/channel as the
-    /// artist, so the artist is never sent. Two concurrent title-only free-text searches — the
-    /// raw video title and a cleaned version with "(Official Video)"-style decorations stripped —
-    /// are merged into ONE candidate pool ranked by (entry name contained in the video title,
-    /// duration proximity, pass). Ranking across both lists matters: the raw-title search can
-    /// return a synced hit for the WRONG song (FTS ranks decoration/artist tokens high) while the
-    /// cleaned search holds a near-exact match, so neither pass may win on arrival order alone.
+    /// artist, so title-only free-text searches are the baseline. Two concurrent title-only
+    /// searches (raw video title + cleaned version) are merged into ONE candidate pool ranked by
+    /// (entry name contained in the video title, duration proximity, pass). When
+    /// <paramref name="artistSearch"/> is true and the browser provides a non-empty artist
+    /// (e.g. YouTube Music, which reports accurate metadata via the Media Session API), a third
+    /// concurrent structured search with <c>track_name + artist_name</c> is added as pass 2 —
+    /// its results benefit from the same title-containment ranking, so a correct artist hit beats
+    /// a duration-lucky title-only mis-match. Disable the setting if the browser reports an
+    /// inaccurate artist (e.g. a YouTube channel name instead of the performer).
     /// </summary>
-    private async Task<LyricsResult> FetchBrowserAsync(string title, double durationMs, CancellationToken ct)
+    private async Task<LyricsResult> FetchBrowserAsync(string title, string artist, bool artistSearch, double durationMs, CancellationToken ct)
     {
         double targetSeconds = durationMs / 1000.0;
 
         string cleaned = TitleCleaner.Clean(title);
         bool hasCleaned = cleaned.Length > 0 && !string.Equals(cleaned, title, StringComparison.OrdinalIgnoreCase);
+        bool hasArtist = artistSearch && !string.IsNullOrWhiteSpace(artist);
 
         var rawTask = GetAsync<List<LrcLibEntry>>($"https://lrclib.net/api/search?q={Esc(title)}", ct);
         var cleanedTask = hasCleaned
             ? GetAsync<List<LrcLibEntry>>($"https://lrclib.net/api/search?q={Esc(cleaned)}", ct)
+            : null;
+        var artistTask = hasArtist
+            ? GetAsync<List<LrcLibEntry>>($"https://lrclib.net/api/search?track_name={Esc(title)}&artist_name={Esc(artist)}", ct)
             : null;
 
         var (rawList, t1) = await rawTask;
@@ -82,7 +89,11 @@ public sealed class LrclibProvider : ILyricsProvider
         bool t2 = false;
         if (cleanedTask is not null)
             (cleanedList, t2) = await cleanedTask;
-        bool timedOut = t1 || t2;
+        List<LrcLibEntry>? artistList = null;
+        bool t3 = false;
+        if (artistTask is not null)
+            (artistList, t3) = await artistTask;
+        bool timedOut = t1 || t2 || t3;
 
         var titleTokens = TextNorm.TokenSet(title);
 
@@ -117,6 +128,7 @@ public sealed class LrclibProvider : ILyricsProvider
 
         Consider(rawList, "search (q=video title)", 0);
         Consider(cleanedList, "search (q=cleaned title)", 1);
+        Consider(artistList, "search (track+artist)", 2);
 
         if (bestSynced is not null)
             return bestSynced;

@@ -495,6 +495,13 @@
                         <TextBlock x:Name="LblPlainFallback" Text="Show plain text if no sync" Style="{StaticResource FieldLabel}" />
                         <CheckBox Style="{StaticResource ToggleSwitch}" HorizontalAlignment="Right" IsChecked="{Binding PlainFallback}" />
                     </Grid>
+                    <Grid Margin="0,10,0,0">
+                        <TextBlock x:Name="LblBrowserArtistSearch" Text="Use artist when playing from browser" Style="{StaticResource FieldLabel}" />
+                        <CheckBox Style="{StaticResource ToggleSwitch}" HorizontalAlignment="Right" IsChecked="{Binding BrowserArtistSearch}" />
+                    </Grid>
+                    <TextBlock x:Name="HintBrowserArtistSearch"
+                               Text="When enabled, also searches by artist name for browser sources (e.g. YouTube Music). Disable if the browser reports an inaccurate artist such as a YouTube channel name."
+                               Style="{StaticResource Hint}" />
 
                     <!-- CACHE -->
                     <TextBlock x:Name="HdrCache" Text="LYRICS CACHE" Style="{StaticResource GroupTitle}" />

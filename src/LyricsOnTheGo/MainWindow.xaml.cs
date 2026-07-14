@@ -244,6 +244,7 @@ public partial class MainWindow : Window
         _glass?.UpdateTint(bg.R, bg.G, bg.B, _settings.BgOpacity / 100f);
 
         _lyrics.PlainFallback = _settings.PlainFallback;
+        _lyrics.BrowserArtistSearch = _settings.BrowserArtistSearch;
         Native.SetClickThrough(_hwnd, _settings.ClickThrough);
         _tray?.SetClickThroughChecked(_settings.ClickThrough);
 

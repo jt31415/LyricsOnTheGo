@@ -71,6 +71,8 @@ public partial class SettingsPanel : UserControl
         LblClickthrough.Text = I18n.T("clickthrough");
         HintClickthrough.Text = I18n.T("clickthroughHint");
         LblPlainFallback.Text = I18n.T("plainFallback");
+        LblBrowserArtistSearch.Text = I18n.T("browserArtistSearch");
+        HintBrowserArtistSearch.Text = I18n.T("browserArtistSearchHint");
 
         HintCache.Text = I18n.T("cacheHint");
         ClearCacheLabel.Text = I18n.T("clearCache");

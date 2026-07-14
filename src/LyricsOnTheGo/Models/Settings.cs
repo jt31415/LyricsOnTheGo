@@ -33,6 +33,7 @@ public sealed class Settings : INotifyPropertyChanged
     private int _offset;               // −6000…+6000 ms, step 50 (inverted)
     private bool _clickThrough;
     private bool _plainFallback = true;
+    private bool _browserArtistSearch = true;
     private bool _autoHideHeader = true;
     private bool _showProgress;
     private bool _showTimes;
@@ -50,6 +51,7 @@ public sealed class Settings : INotifyPropertyChanged
     public int Offset { get => _offset; set => Set(ref _offset, Math.Clamp(value, -6000, 6000)); }
     public bool ClickThrough { get => _clickThrough; set => Set(ref _clickThrough, value); }
     public bool PlainFallback { get => _plainFallback; set => Set(ref _plainFallback, value); }
+    public bool BrowserArtistSearch { get => _browserArtistSearch; set => Set(ref _browserArtistSearch, value); }
     public bool AutoHideHeader { get => _autoHideHeader; set => Set(ref _autoHideHeader, value); }
     public bool ShowProgress { get => _showProgress; set => Set(ref _showProgress, value); }
     public bool ShowTimes { get => _showTimes; set => Set(ref _showTimes, value); }
@@ -95,6 +97,7 @@ public sealed class Settings : INotifyPropertyChanged
         Offset = d.Offset;
         ClickThrough = d.ClickThrough;
         PlainFallback = d.PlainFallback;
+        BrowserArtistSearch = d.BrowserArtistSearch;
         AutoHideHeader = d.AutoHideHeader;
         ShowProgress = d.ShowProgress;
         ShowTimes = d.ShowTimes;

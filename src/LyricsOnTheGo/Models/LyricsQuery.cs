@@ -10,4 +10,5 @@ public sealed record LyricsQuery(
     string Artist,
     string Album,
     double DurationMs,
-    bool FromBrowser);
+    bool FromBrowser,
+    bool BrowserArtistSearch = true);
